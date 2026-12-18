@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>安心良食倉庫管理｜在地小農智慧倉儲</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #FAF7F2; /* 燕麥米白底色 */
+      color: #3D352E;
+    }
+    .hero-bg {
+      /* 溫暖農田耕種實景背景 */
+      background-image: linear-gradient(rgba(47, 79, 62, 0.58), rgba(47, 79, 62, 0.72)),
+                        url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1600&q=80');
+      background-size: cover;
+      background-position: center;
+    }
+    .card-soft {
+      background-color: #FFFFFF;
+      border: 1px solid #EAE2D6;
+      border-radius: 1rem;
+      box-shadow: 0 4px 12px rgba(61, 53, 46, 0.04);
+    }
+    .btn-primary {
+      background-color: #2F4F3E; /* 深森綠 */
+      color: #FFFFFF;
+      transition: all 0.2s;
+    }
+    .btn-primary:hover {
+      background-color: #243E30;
+    }
+    .btn-accent {
+      background-color: #C87A4B; /* 暖陶橘 */
+      color: #FFFFFF;
+      transition: all 0.2s;
+    }
+    .btn-accent:hover {
+      background-color: #B0673B;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 頂部小農耕種風景橫幅 -->
+  <header class="hero-bg text-white py-14 px-6 shadow-sm">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+      <div>
+        <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3.5 py-1 rounded-full text-sm font-medium mb-3">
+          <span>🌾</span> 在地小農共好・安心倉儲管理
+        </div>
+        <h1 class="text-3xl md:text-4xl font-bold tracking-wide">
+          田園物產倉儲與出貨平台
+        </h1>
+        <p class="mt-2.5 text-white/90 max-w-xl leading-relaxed">
+          用對待土地一樣踏實的方式，守護每一箱來自農友的用心收成。遇有積水警戒時，自動守護底層重物不倒塌，並開放新倉架空間，讓新鮮農產持續安心出貨。
+        </p>
+      </div>
+
+      <!-- 積水警戒快速開關 -->
+      <div class="bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl p-4 flex flex-col gap-2 min-w-[260px]">
+        <span class="text-xs font-medium text-white/80 tracking-wider">目前倉庫環境狀態</span>
+        <div class="flex items-center justify-between gap-3">
+          <span id="statusBadge" class="font-bold text-lg flex items-center gap-1.5">
+            ☀️ 晴朗乾燥・正常作業
+          </span>
+        </div>
+        <div class="flex gap-2 mt-1">
+          <button onclick="setFloodAlert('none')" class="flex-1 text-xs py-2 px-2 rounded-lg bg-white/20 hover:bg-white/30 font-medium transition">
+            解除警戒
+          </button>
+          <button onclick="setFloodAlert('A')" class="flex-1 text-xs py-2 px-2 rounded-lg bg-[#C87A4B] hover:bg-[#b0673b] text-white font-medium transition">
+            A區積水
+          </button>
+          <button onclick="setFloodAlert('B')" class="flex-1 text-xs py-2 px-2 rounded-lg bg-[#C87A4B] hover:bg-[#b0673b] text-white font-medium transition">
+            B區積水
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto w-full px-6 py-8 flex-1 space-y-8">
+
+    <!-- 積水警戒與堆疊倒置警示區 (平時隱藏，警戒時出現) -->
+    <section id="alertBanner" class="hidden rounded-2xl border-2 border-[#C87A4B] bg-[#FFF5ED] p-5 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <div class="text-3xl">⚠️</div>
+          <div>
+            <h2 id="alertTitle" class="text-lg font-bold text-[#9E4F22]">
+              偵測到積水警戒！請啟動緊急避難移倉
+            </h2>
+            <p id="alertDesc" class="text-sm text-[#6E4730] mt-1">
+              系統已為您規劃「新倉架」暫存空間。請務必注意：<strong>重物必須永遠墊底</strong>，避免移倉過程造成輕物被壓在重物下方。
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="simulateWrongMove()" class="text-sm py-2 px-4 rounded-xl border border-[#C87A4B] text-[#9E4F22] bg-white hover:bg-[#FCEEE3] font-medium transition">
+            模擬誤放（輕物壓底）
+          </button>
+          <button onclick="executeSafeEvacuation()" class="btn-primary text-sm py-2 px-5 rounded-xl font-medium shadow-sm">
+            🛡️ 一鍵安全移倉至新倉架
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 區塊 1：目前倉儲狀態與堆疊檢視 -->
+    <section>
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="text-xl font-bold text-[#2F4F3E] flex items-center gap-2">
+            <span>🧺</span> 倉庫貨架即時檢視
+          </h2>
+          <p class="text-sm text-[#7A6F65] mt-0.5">
+            由上至下代表實際堆疊順序（最下方為地面第一層，重量必須 ≥ 上層）。
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="warehouseGrid">
+        <!-- 由 JS 動態渲染原倉架 (A區、B區) 與 移倉後才出現/啟用的「新倉架」 -->
+      </div>
+    </section>
+
+    <!-- 區塊 2：出貨檢貨區（移倉後仍可正常出貨，並多出「新倉架」空間） -->
+    <section class="card-soft p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-[#EAE2D6]">
+        <div>
+          <h2 class="text-xl font-bold text-[#2F4F3E] flex items-center gap-2">
+            <span>🚚</span> 安心出貨檢貨區
+          </h2>
+          <p class="text-sm text-[#7A6F65] mt-0.5">
+            無論是否處於移倉期間，只要貨物安全且未受倒置風險影響，皆可直接選取出貨。
+          </p>
+        </div>
+        <div id="shippingStatusBadge" class="inline-flex items-center gap-1.5 text-sm font-medium px-3.5 py-1.5 rounded-full bg-[#EDF3EE] text-[#2F4F3E]">
+          ● 正常出貨中
+        </div>
+      </div>
+
+      <!-- 出貨空間網格 -->
+      <div id="shippingZones" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mt-5">
+        <!-- 由 JS 動態渲染，移倉後會多出「新倉架出貨空間」 -->
+      </div>
+
+      <!-- 出貨紀錄小通知 -->
+      <div id="shipToast" class="hidden mt-5 p-3.5 rounded-xl bg-[#EDF3EE] border border-[#C6DEC9] text-[#2F4F3E] text-sm font-medium flex items-center gap-2">
+        <span>✅</span>
+        <span id="shipToastText">已完成出貨！</span>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="text-center text-xs text-[#8C8177] py-6 border-t border-[#EAE2D6] mt-10">
+    安心良食小農倉儲系統・以土地溫度守護每一份收成
+  </footer>
+
+  <script>
+    // 初始倉庫資料（每個貨架的 items 陣列：索引 0 = 最上層，最後一個 = 最底層）
+    let floodZone = 'none'; // 'none' | 'A' | 'B'
+    let hasNewRack = false; // 是否已啟用「新倉架」空間（移倉後開啟）
+
+    let racks = {
+      A: {
+        name: 'A 區・稻米雜糧架',
+        icon: '🌾',
+        items: [
+          { id: 'A1', name: '手工米餅（輕）', weight: 3, qty: 20, emoji: '🍘' },
+          { id: 'A2', name: '紅藜五穀米', weight: 10, qty: 15, emoji: '🥣' },
+          { id: 'A3', name: '池上月光米 10kg（重）', weight: 25, qty: 12, emoji: '🌾' },
+        ]
+      },
+      B: {
+        name: 'B 區・農會茶飲與加工架',
+        icon: '🍵',
+        items: [
+          { id: 'B1', name: '日月潭紅茶包（輕）', weight: 2, qty: 30, emoji: '🍵' },
+          { id: 'B2', name: '洛神花果醬禮盒', weight: 8, qty: 14, emoji: '🫙' },
+          { id: 'B3', name: '西螺蔭油大箱（重）', weight: 22, qty: 10, emoji: '🍾' },
+        ]
+      },
+      NEW: {
+        name: '新倉架・高處避難暫存區',
+        icon: '🧺',
+        isNew: true,
+        items: []
+      }
+    };
+
+    // 檢查某個貨架是否有「輕物被壓在重物底下」的違規情況
+    // items[0] 是最上層，items[items.length - 1] 是最底層
+    // 正常情況：由上到下重量應越來越大 (items[i].weight <= items[i+1].weight)
+    function checkInversion(items) {
+      for (let i = 0; i < items.length - 1; i++) {
+        if (items[i].weight > items[i + 1].weight) {
+          return true; // 上層比下層重 ＝ 輕的被壓在重的底下！
+        }
+      }
+      return false;
+    }
+
+    function setFloodAlert(zone) {
+      floodZone = zone;
+      const badge = document.getElementById('statusBadge');
+      const alertBanner = document.getElementById('alertBanner');
+      const alertTitle = document.getElementById('alertTitle');
+      const alertDesc = document.getElementById('alertDesc');
+
+      if (zone === 'none') {
+        badge.innerHTML = '☀️ 晴朗乾燥・正常作業';
+        alertBanner.classList.add('hidden');
+      } else {
+        badge.innerHTML = `🌧️ ${zone} 區積水警戒`;
+        alertBanner.classList.remove('hidden');
+        alertTitle.innerText = `⚠️ 偵測到 ${zone} 區積水警戒！請啟動緊急避難移倉`;
+        alertDesc.innerHTML = `原 <strong>${zone} 區</strong> 地面積水。移倉至<strong>「新倉架」</strong>時，系統將強制依重量重新排序，確保<strong>重物永遠在最底層</strong>，避免輕的農產品被壓壞。`;
+      }
+      renderAll();
+    }
+
+    // 模擬不小心把輕物先放底層、重物壓在上面
+    function simulateWrongMove() {
+      const target = floodZone === 'none' ? 'A' : floodZone;
+      if (racks[target].items.length === 0) {
+        showToast('此區已清空，您可以直接檢視新倉架！');
+        return;
+      }
+      hasNewRack = true;
+      // 刻意顛倒：把最重的放上面、最輕的壓在最底下
+      const moved = [...racks[target].items].sort((a, b) => b.weight - a.weight);
+      racks.NEW.items = [...racks.NEW.items, ...moved];
+      racks[target].items = [];
+      renderAll();
+    }
+
+    // 一鍵安全移倉：強制由輕到重排序（上輕下重，重物墊底）
+    function executeSafeEvacuation() {
+      const target = floodZone === 'none' ? 'A' : floodZone;
+      hasNewRack = true;
+
+      // 收集目前積水區 + 新倉架原有的所有貨物
+      const combined = [...racks.NEW.items, ...racks[target].items];
+      // 關鍵邏輯：由小到大排序，索引 0 為最輕（放最上層），最後一個為最重（放最底層）
+      combined.sort((a, b) => a.weight - b.weight);
+
+      racks.NEW.items = combined;
+      racks[target].items = [];
+
+      showToast(`✅ 已完成安全移倉！所有重物皆已確實置於「新倉架」最底層，可繼續正常出貨。`);
+      renderAll();
+    }
+
+    // 出貨動作
+    function shipItem(rackKey, itemId) {
+      const item = racks[rackKey].items.find(i => i.id === itemId);
+      if (!item || item.qty <= 0) return;
+      item.qty -= 1;
+      showToast(`已從【${racks[rackKey].name}】出貨 1 件：${item.name}`);
+      renderAll();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('shipToast');
+      document.getElementById('shipToastText').innerText = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 4500);
+    }
+
+    function renderAll() {
+      renderWarehouse();
+      renderShipping();
+    }
+
+    function renderWarehouse() {
+      const grid = document.getElementById('warehouseGrid');
+      grid.innerHTML = '';
+
+      const keysToShow = hasNewRack ? ['A', 'B', 'NEW'] : ['A', 'B'];
+
+      keysToShow.forEach(key => {
+        const rack = racks[key];
+        const isFlooded = (floodZone === key);
+        const hasInversion = checkInversion(rack.items);
+
+        let borderClass = 'border-[#EAE2D6]';
+        if (hasInversion) borderClass = 'border-red-500 ring-2 ring-red-100';
+        else if (isFlooded) borderClass = 'border-[#C87A4B] ring-2 ring-[#FCEEE3]';
+        else if (rack.isNew) borderClass = 'border-[#2F4F3E] ring-1 ring-[#DCE8DF]';
+
+        const card = document.createElement('div');
+        card.className = `card-soft p-5 flex flex-col ${borderClass} ${isFlooded ? 'bg-[#FFF9F4]' : 'bg-white'}`;
+
+        let statusTag = '';
+        if (hasInversion) {
+          statusTag = `<span class="text-xs px-2.5 py-1 rounded-full bg-red-100 text-red-700 font-bold">⚠️ 堆疊倒置：輕物壓底</span>`;
+        } else if (isFlooded) {
+          statusTag = `<span class="text-xs px-2.5 py-1 rounded-full bg-[#FCEEE3] text-[#9E4F22] font-bold">💧 地面積水中</span>`;
+        } else if (rack.isNew) {
+          statusTag = `<span class="text-xs px-2.5 py-1 rounded-full bg-[#EDF3EE] text-[#2F4F3E] font-bold">✨ 避難新倉架（已啟用）</span>`;
+        } else {
+          statusTag = `<span class="text-xs px-2.5 py-1 rounded-full bg-[#F3EFE9] text-[#6B6056]">正常</span>`;
+        }
+
+        let itemsHtml = '';
+        if (rack.items.length === 0) {
+          itemsHtml = `<div class="py-10 text-center text-sm text-[#9A8F84] border border-dashed border-[#DDD3C5] rounded-xl">目前無存放貨物</div>`;
+        } else {
+          itemsHtml = rack.items.map((item, idx) => {
+            const isBottom = idx === rack.items.length - 1;
+            const isWrongBottom = hasInversion && idx === rack.items.length - 1;
+            return `
+              <div class="flex items-center justify-between p-3 rounded-xl border ${isWrongBottom ? 'bg-red-50 border-red-300' : 'bg-[#FAF7F2] border-[#EAE2D6]'}">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-xl">${item.emoji}</span>
+                  <div>
+                    <div class="text-sm font-bold text-[#3D352E]">${item.name}</div>
+                    <div class="text-xs text-[#7A6F65]">單件重量：${item.weight} kg・庫存：${item.qty}</div>
+                  </div>
+                </div>
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded-md ${isBottom ? 'bg-[#2F4F3E] text-white' : 'bg-white text-[#7A6F65] border border-[#E5DDD2]'}">
+                  ${isBottom ? '最底層' : `第 ${rack.items.length - idx} 層`}
+                </span>
+              </div>
+            `;
+          }).join('');
+        }
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2 mb-4">
+            <h3 class="font-bold text-base text-[#2F4F3E] flex items-center gap-1.5">
+              <span>${rack.icon}</span> ${rack.name}
+            </h3>
+            ${statusTag}
+          </div>
+          <div class="space-y-2.5 flex-1">
+            ${itemsHtml}
+          </div>
+          ${hasInversion ? `
+            <div class="mt-4 pt-3 border-t border-red-200 flex items-center justify-between gap-2">
+              <span class="text-xs text-red-700 font-medium">偵測到輕的被壓在重的底下！</span>
+              <button onclick="executeSafeEvacuation()" class="text-xs bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg font-medium transition">
+                立刻依重量重排
+              </button>
+            </div>
+          ` : ''}
+        `;
+
+        grid.appendChild(card);
+      });
+    }
+
+    function renderShipping() {
+      const container = document.getElementById('shippingZones');
+      container.innerHTML = '';
+
+      const keysToShow = hasNewRack ? ['A', 'B', 'NEW'] : ['A', 'B'];
+
+      keysToShow.forEach(key => {
+        const rack = racks[key];
+        const hasInversion = checkInversion(rack.items);
+
+        const box = document.createElement('div');
+        box.className = `rounded-xl border p-4 ${rack.isNew ? 'bg-[#F4F8F5] border-[#B8D0BD]' : 'bg-[#FAF7F2] border-[#EAE2D6]'}`;
+
+        let rowsHtml = '';
+        if (rack.items.length === 0) {
+          rowsHtml = `<p class="text-xs text-[#9A8F84] py-4 text-center">此區目前無待出貨農產</p>`;
+        } else {
+          rowsHtml = rack.items.map(item => `
+            <div class="flex items-center justify-between py-2 border-b border-[#EAE2D6]/70 last:border-0">
+              <div class="text-sm">
+                <span class="font-medium text-[#3D352E]">${item.emoji} ${item.name}</span>
+                <span class="text-xs text-[#7A6F65] ml-1">(餘 ${item.qty})</span>
+              </div>
+              <button
+                onclick="shipItem('${key}', '${item.id}')"
+                ${item.qty <= 0 || hasInversion ? 'disabled' : ''}
+                class="text-xs px-3 py-1.5 rounded-lg font-medium transition ${item.qty <= 0 || hasInversion ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'btn-accent'}">
+                ${hasInversion ? '待重排' : '出貨 -1'}
+              </button>
+            </div>
+          `).join('');
+        }
+
+        box.innerHTML = `
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="font-bold text-sm text-[#2F4F3E]">
+              ${rack.isNew ? '🆕 新倉架出貨空間' : `${rack.icon} ${rack.name.split('・')[0]} 出貨口`}
+            </h4>
+            ${rack.isNew ? '<span class="text-[11px] bg-[#2F4F3E] text-white px-2 py-0.5 rounded-full">移倉後新增</span>' : ''}
+          </div>
+          <div>${rowsHtml}</div>
+        `;
+
+        container.appendChild(box);
+      });
+    }
+
+    // 初始渲染
+    renderAll();
+  </script>
+</body>
+</html>
