@@ -11,7 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --brand-sage: #2f4f3e;       /* 深森綠 */
+            --brand-sage: #DFD1A7;       /* 深森綠 */
             --brand-sage-light: #eef4ef; /* 淡草綠 */
             --brand-dark: #283d31;       /* 森林深墨綠 */
             --brand-clay: #c87a4b;       /* 暖陶橘 */
@@ -1081,18 +1081,18 @@
                 if (isEm) {
                     qfEl.innerHTML = `
                         <span class="text-[#8a7d70]">快速帶入救災物資：</span>
-                        <button type="button" onclick="quickFillCargo('飲用水與口糧箱', 7, true)" class="px-2.5 py-0.5 rounded bg-white border border-rose-200 hover:border-rose-500 text-rose-800">+ 飲用水口糧 (7kg/急)</button>
-                        <button type="button" onclick="quickFillCargo('慢性病急救醫療箱', 3, true)" class="px-2.5 py-0.5 rounded bg-white border border-rose-200 hover:border-rose-500 text-rose-800">+ 急救醫療箱 (3kg/急)</button>
-                        <button type="button" onclick="quickFillCargo('防水帆布與沙包組', 8, false)" class="px-2.5 py-0.5 rounded bg-white border border-[#ddd3c4] hover:border-[#2f4f3e] text-[#5c5147]">+ 防水帆布沙包 (8kg)</button>
-                        <button type="button" onclick="quickFillCargo('移動式抽水機組', 9, true)" class="px-2.5 py-0.5 rounded bg-white border border-rose-200 hover:border-rose-500 text-rose-800">+ 抽水機組 (9kg/急)</button>
+                        <button type="button" onclick="quickFillCargo('口糧箱', 7, true)" class="px-2.5 py-0.5 rounded bg-white border border-rose-200 hover:border-rose-500 text-rose-800">+ 飲用水口糧 (7kg/急)</button>
+                        <button type="button" onclick="quickFillCargo('地瓜香箱', 3, true)" class="px-2.5 py-0.5 rounded bg-white border border-rose-200 hover:border-rose-500 text-rose-800">+ 急救醫療箱 (3kg/急)</button>
+                        <button type="button" onclick="quickFillCargo('冷凍放山雞', 8, false)" class="px-2.5 py-0.5 rounded bg-white border border-[#ddd3c4] hover:border-[#2f4f3e] text-[#5c5147]">+ 防水帆布沙包 (8kg)</button>
+                        <button type="button" onclick="quickFillCargo('剛挖出來的美生菜', 9, true)" class="px-2.5 py-0.5 rounded bg-white border border-rose-200 hover:border-rose-500 text-rose-800">+ 抽水機組 (9kg/急)</button>
                     `;
                 } else {
                     qfEl.innerHTML = `
                         <span class="text-[#8a7d70]">快速帶入小農貨物：</span>
-                        <button type="button" onclick="quickFillCargo('壽豐農產禮盒箱', 6, false)" class="px-2.5 py-0.5 rounded bg-white border border-[#ddd3c4] hover:border-[#2f4f3e] text-[#5c5147]">+ 農產禮盒 (6kg)</button>
-                        <button type="button" onclick="quickFillCargo('冷鏈急配生鮮箱', 5, true)" class="px-2.5 py-0.5 rounded bg-white border border-[#ddd3c4] hover:border-[#2f4f3e] text-[#5c5147]">+ 生鮮急配 (5kg/急)</button>
-                        <button type="button" onclick="quickFillCargo('農會超市乾貨箱', 4, false)" class="px-2.5 py-0.5 rounded bg-white border border-[#ddd3c4] hover:border-[#2f4f3e] text-[#5c5147]">+ 超市乾貨 (4kg)</button>
-                        <button type="button" onclick="quickFillCargo('資材零件補給箱', 9, false)" class="px-2.5 py-0.5 rounded bg-white border border-[#ddd3c4] hover:border-[#2f4f3e] text-[#5c5147]">+ 資材零件 (9kg)</button>
+                        <button type="button" onclick="quickFillCargo('地瓜禮盒', 6, false)" class="px-2.5 py-0.5 rounded bg-white border border-[#ddd3c4] hover:border-[#2f4f3e] text-[#5c5147]">+ 農產禮盒 (6kg)</button>
+                        <button type="button" onclick="quickFillCargo('急配生鮮(白斬雞)', 5, true)" class="px-2.5 py-0.5 rounded bg-white border border-[#ddd3c4] hover:border-[#2f4f3e] text-[#5c5147]">+ 生鮮急配 (5kg/急)</button>
+                        <button type="button" onclick="quickFillCargo('小農文創手作周邊娃娃', 4, false)" class="px-2.5 py-0.5 rounded bg-white border border-[#ddd3c4] hover:border-[#2f4f3e] text-[#5c5147]">+ 超市乾貨 (4kg)</button>
+                        <button type="button" onclick="quickFillCargo('資材維修工具箱', 9, false)" class="px-2.5 py-0.5 rounded bg-white border border-[#ddd3c4] hover:border-[#2f4f3e] text-[#5c5147]">+ 資材零件 (9kg)</button>
                     `;
                 }
             }
